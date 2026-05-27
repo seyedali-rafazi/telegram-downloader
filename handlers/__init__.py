@@ -7,7 +7,6 @@ from telegram.ext import (
     CommandHandler,
     filters,
     CallbackQueryHandler,
-    PreCheckoutQueryHandler,
     ContextTypes,
 )
 from core.constants import *
@@ -51,8 +50,6 @@ from core.admin import (
     cmd_toggle_yt,
     cmd_resetuser,
     cmd_addvip_all,
-    cmd_addcloud,
-    cmd_give_5gb_vips,
     cmd_fix_yt_cache,
     cmd_clean_yt_cache,
     cmd_channel_blacklist,
@@ -61,36 +58,14 @@ from core.admin import (
 )
 from .states.state_music import handle_music_callback
 from .states.state_insta import handle_insta_callback
-from .payment import (
-    btn_buy_vip,
-    precheckout_callback,
-    successful_payment_callback,
-    handle_tos_acceptance,
-)
 from handlers.states.youtube import (
-    youtube_destination_callback,
     youtube_delivery_callback,
     youtube_quality_callback,
 )
 
-from .menus.cloud import btn_cloud_storage_menu
-from handlers.states.state_cloud import (
-    start_cloud_upload,
-    handle_cloud_file_upload,
-    cancel_cloud_upload,
-    WAIT_FOR_FILE,
-)
-from .menus.cloud import (
-    btn_buy_cloud_menu,
-    btn_cloud_files,
-    btn_buy_cloud_size,
-)
-from .payment import accept_cloud_purchase_tos
-
 
 def register_all_handlers(application):
 
-    # دستورات ادمین
     application.add_handler(CommandHandler("stats", cmd_stats))
     application.add_handler(CommandHandler("setvip", cmd_setvip))
     application.add_handler(CommandHandler("setexpire", cmd_setexpire))
@@ -100,8 +75,6 @@ def register_all_handlers(application):
     application.add_handler(CommandHandler("limit_yt", cmd_toggle_yt))
     application.add_handler(CommandHandler("resetuser", cmd_resetuser))
     application.add_handler(CommandHandler("addvipall", cmd_addvip_all))
-    application.add_handler(CommandHandler("addcloud", cmd_addcloud))
-    application.add_handler(CommandHandler("give5gbvips", cmd_give_5gb_vips))
     application.add_handler(CommandHandler("fixytcache", cmd_fix_yt_cache))
     application.add_handler(CommandHandler("cleanytcache", cmd_clean_yt_cache))
     application.add_handler(
@@ -147,9 +120,6 @@ def register_all_handlers(application):
         MessageHandler(
             filters.Regex(f"^{re.escape(BTN_YT_LINK_MP3)}$"), btn_yt_link_mp3_req
         )
-    )
-    application.add_handler(
-        CallbackQueryHandler(youtube_destination_callback, pattern="^ytdest_")
     )
     application.add_handler(
         CallbackQueryHandler(youtube_delivery_callback, pattern="^ytdel_")
@@ -229,17 +199,6 @@ def register_all_handlers(application):
     )
 
     application.add_handler(
-        MessageHandler(filters.Regex(f"^{re.escape(BTN_BUY_VIP)}$"), btn_buy_vip)
-    )
-    application.add_handler(
-        CallbackQueryHandler(handle_tos_acceptance, pattern="^accept_tos$")
-    )
-    application.add_handler(PreCheckoutQueryHandler(precheckout_callback))
-    application.add_handler(
-        MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment_callback)
-    )
-
-    application.add_handler(
         MessageHandler(filters.Regex(f"^{re.escape(BTN_DL_TIKTOK)}$"), btn_tiktok_req)
     )
     application.add_handler(
@@ -251,7 +210,7 @@ def register_all_handlers(application):
         )
     )
     application.add_handler(
-        MessageHandler(filters.Regex(f"^{re.escape(BTN_TT_TREND)}$"), btn_tt_trend_req
+        MessageHandler(filters.Regex(f"^{re.escape(BTN_TT_TREND)}$"), btn_tt_trend_req)
     )
 
     application.add_handler(
@@ -259,108 +218,6 @@ def register_all_handlers(application):
     )
 
     application.add_handler(MessageHandler(filters.Text(BTN_PROFILE), btn_profile_req))
-
-    application.add_handler(
-        MessageHandler(
-            filters.Regex(f"^{re.escape(BTN_CLOUD_STORAGE)}$"), btn_cloud_storage_menu
-        )
-    )
-
-    from telegram.ext import ConversationHandler
-
-    cloud_conv = ConversationHandler(
-        entry_points=[
-            MessageHandler(
-                filters.Regex(f"^{re.escape(BTN_UPLOAD_TO_CLOUD)}$"), start_cloud_upload
-            )
-        ],
-        states={
-            WAIT_FOR_FILE: [
-                MessageHandler(
-                    filters.Document.ALL
-                    | filters.VIDEO
-                    | filters.AUDIO
-                    | filters.PHOTO,
-                    handle_cloud_file_upload,
-                ),
-            ],
-        },
-        fallbacks=[CommandHandler("cancel", cancel_cloud_upload)],
-    )
-    application.add_handler(cloud_conv)
-
-    application.add_handler(
-        CallbackQueryHandler(btn_cloud_storage_menu, pattern="^cloud_storage$")
-    )
-    application.add_handler(
-        CallbackQueryHandler(btn_buy_cloud_menu, pattern="^cloud_buy_menu$")
-    )
-    application.add_handler(
-        CallbackQueryHandler(btn_cloud_files, pattern="^cloud_files$")
-    )
-
-    async def handle_cloud_back(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await btn_cloud_storage_menu(update, context)
-
-    application.add_handler(
-        CallbackQueryHandler(handle_cloud_back, pattern="^cloud_back$")
-    )
-
-    async def handle_cloud_buy_5gb(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await btn_buy_cloud_size(update, context, 5)
-
-    async def handle_cloud_buy_10gb(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await btn_buy_cloud_size(update, context, 10)
-
-    async def handle_cloud_buy_20gb(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await btn_buy_cloud_size(update, context, 20)
-
-    async def handle_cloud_buy_50gb(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await btn_buy_cloud_size(update, context, 50)
-
-    application.add_handler(
-        CallbackQueryHandler(handle_cloud_buy_5gb, pattern="^cloud_buy_5gb$")
-    )
-    application.add_handler(
-        CallbackQueryHandler(handle_cloud_buy_10gb, pattern="^cloud_buy_10gb$")
-    )
-    application.add_handler(
-        CallbackQueryHandler(handle_cloud_buy_20gb, pattern="^cloud_buy_20gb$")
-    )
-    application.add_handler(
-        CallbackQueryHandler(handle_cloud_buy_50gb, pattern="^cloud_buy_50gb$")
-    )
-
-    async def handle_cloud_purchase_tos(
-        update: Update, context: ContextTypes.DEFAULT_TYPE
-    ):
-        query = update.callback_query
-        match = re.search(r"accept_cloud_purchase_(\d+)", query.data)
-        if match:
-            size_gb = int(match.group(1))
-            await accept_cloud_purchase_tos(update, context, size_gb)
-
-    application.add_handler(
-        CallbackQueryHandler(
-            handle_cloud_purchase_tos, pattern=r"^accept_cloud_purchase_\d+$"
-        )
-    )
-
-    async def handle_back_main_menu(update: Update, context: ContextTypes.DEFAULT_TYPE):
-        await cmd_start(update, context)
-
-    application.add_handler(
-        CallbackQueryHandler(handle_back_main_menu, pattern="^back_main_menu$")
-    )
-
-    async def handle_cloud_upload_callback(
-        update: Update, context: ContextTypes.DEFAULT_TYPE
-    ):
-        await start_cloud_upload(update, context)
-
-    application.add_handler(
-        CallbackQueryHandler(handle_cloud_upload_callback, pattern="^cloud_upload$")
-    )
 
     application.add_handler(
         MessageHandler(

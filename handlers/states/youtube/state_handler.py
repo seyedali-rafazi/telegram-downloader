@@ -10,7 +10,7 @@ from telegram.ext import ContextTypes
 
 from core.state_manager import set_state
 from core.constants import BTN_YT_VIDEO, BTN_YT_AUDIO, BTN_BACK
-from core.keyboards import get_yt_format_keyboard
+from core.keyboards import get_yt_format_keyboard, get_yt_delivery_keyboard, get_yt_quality_telegram_keyboard
 from services.youtube import search_yt_videos, get_video_info
 from core.yt_moderation import (
     MSG_BLOCKED_CHANNEL,
@@ -20,6 +20,31 @@ from core.yt_moderation import (
     check_video_info_allowed,
 )
 from .helpers import check_user_limit
+
+
+async def _prompt_yt_delivery_or_quality(update, chat_id: str, url: str, format_type: str):
+    if format_type == "video":
+        set_state(chat_id, "waiting_yt_delivery", yt_url=url, format=format_type)
+        await update.message.reply_text(
+            "📦 نحوه ارسال ویدیو در تلگرام را انتخاب کنید:\n\n"
+            "• **ZIP**: ذخیره در کش سرور و ارسال به صورت فایل فشرده\n"
+            "• **ویدیو (MP4)**: ارسال مستقیم بدون ذخیره در کش",
+            reply_markup=get_yt_delivery_keyboard(),
+            parse_mode="Markdown",
+        )
+        return
+
+    set_state(
+        chat_id,
+        "waiting_yt_quality",
+        yt_url=url,
+        format=format_type,
+        delivery_mode="zip",
+    )
+    await update.message.reply_text(
+        "🎵 کیفیت صوت را انتخاب کنید (محدودیت: 2 گیگابایت):",
+        reply_markup=get_yt_quality_telegram_keyboard(),
+    )
 
 
 async def handle_youtube_state(
@@ -219,28 +244,7 @@ async def handle_youtube_state(
             )
             return
 
-        set_state(chat_id, "waiting_yt_destination", yt_url=text, format=dl_format)
-        keyboard = InlineKeyboardMarkup(
-            [
-                [
-                    InlineKeyboardButton(
-                        "📤 آپلود مستقیم (بله)",
-                        callback_data="ytdest_telegram",
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        "☁️ آپلود در سرور ابری (ویژه Pro ⭐️)",
-                        callback_data="ytdest_server",
-                    )
-                ],
-            ]
-        )
-
-        await update.message.reply_text(
-            "📍 لطفاً محل آپلود فایل را انتخاب کنید:",
-            reply_markup=keyboard,
-        )
+        await _prompt_yt_delivery_or_quality(update, chat_id, text, dl_format)
         return
 
     elif step == "waiting_yt_format":
@@ -266,27 +270,5 @@ async def handle_youtube_state(
 
         format_type = "video" if text == BTN_YT_VIDEO else "audio"
 
-        set_state(chat_id, "waiting_yt_destination", yt_url=url, format=format_type)
-
-        keyboard = InlineKeyboardMarkup(
-            [
-                [
-                    InlineKeyboardButton(
-                        "📤 آپلود مستقیم (بله)",
-                        callback_data="ytdest_telegram",
-                    )
-                ],
-                [
-                    InlineKeyboardButton(
-                        "☁️ آپلود در سرور ابری (ویژه Pro ⭐️)",
-                        callback_data="ytdest_server",
-                    )
-                ],
-            ]
-        )
-
-        await update.message.reply_text(
-            "📍 لطفاً محل آپلود فایل را انتخاب کنید:",
-            reply_markup=keyboard,
-        )
+        await _prompt_yt_delivery_or_quality(update, chat_id, url, format_type)
         return

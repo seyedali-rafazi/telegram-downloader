@@ -14,8 +14,6 @@ SECTION_LABELS = {
     "tiktok": "🎭 تیک‌تاک",
     "instagram": "📸 اینستاگرام",
     "yt_archive": "📚 آرشیو یوتیوب",
-    "cloud": "☁️ فضای ابری",
-    "payment": "💳 پرداخت",
 }
 
 ALL_SECTIONS = list(SECTION_LABELS.keys())

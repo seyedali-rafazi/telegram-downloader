@@ -26,7 +26,6 @@ BTN_IG_LINK_DL = "🔗 دانلود با لینک (پست/ریلز)"
 BTN_SUPPORT = "👨‍💻 پشتیبانی و مشکلات"
 SUPPORT_URL = os.getenv("SUPPORT_URL", "https://t.me/digiachar_admin")
 BTN_PROFILE = "🪪 حساب کاربری من"
-BTN_BUY_VIP = "خرید اشتراک 🌟"
 
 # منو موسیقی
 BTN_MUSIC = "🎵 دانلود موسیقی"
@@ -44,13 +43,3 @@ BTN_DL_TIKTOK = "🎵 تیک‌تاک"
 BTN_TT_LINK = "🔗 دانلود تیک‌تاک (با لینک)"
 BTN_TT_SEARCH = "🔍 جستجو با موضوع"
 BTN_TT_TREND = "🔥 ویدیوهای ترند تیک‌تاک"
-
-# منوی فضای ابری
-BTN_CLOUD_STORAGE = "☁️ ذخیره ابری"
-BTN_BUY_CLOUD = "خرید حجم ابری 🌟"
-BTN_BUY_CLOUD_SIZE1 = "خرید  5GB حجم ابری 🌟"
-BTN_BUY_CLOUD_SIZE2 = "خرید  10GB حجم ابری 🌟"
-BTN_BUY_CLOUD_SIZE3 = "خرید  20GB حجم ابری 🌟"
-BTN_BUY_CLOUD_SIZE4 = "خرید 50GB حجم ابری 🌟"
-BTN_UPLOAD_TO_CLOUD = "📤 آپلود فایل"
-BTN_CLOUD_FILES = "📂 فایل‌های من"
